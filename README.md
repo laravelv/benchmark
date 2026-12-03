@@ -14,12 +14,12 @@ Continuous benchmark: **Laravel V** (`laravel-v/laravel`) vs **Laravel Rust** (t
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: 2026-12-03T14:39:27+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `65bfc9a` · laravel-rust `0.1.5` · Linux 7.0.0-1020-azure x86_64_
+_Last run: 2026-12-03T21:09:21+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `27bb5b2` · laravel-rust `0.1.5` · Linux 7.0.0-1020-azure x86_64_
 
 | Framework | Requests/sec | Duration | RAM (MB) | Failed |
 | --------- | -----------: | -------: | -------: | -----: |
-| Laravel V | 5218.42 | 3.83 s | 25.43 | 0 |
-| Laravel Rust | 3918.02 | 5.11 s | 18.67 | 0 |
+| Laravel V | 5148.78 | 3.88 s | 25.71 | 0 |
+| Laravel Rust | 3932.84 | 5.08 s | 18.80 | 0 |
 <!-- /RESULTS -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).
