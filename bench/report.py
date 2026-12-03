@@ -29,18 +29,18 @@ def row(name: str, r: dict) -> str:
 def table(doc: dict) -> str:
     res = doc["results"]
     sha = doc.get("laravel_sha", "?")
-    rver = doc.get("laravel_rust_version", "?")
+    gver = doc.get("laravel_go_version", "?")
     return "\n".join(
         [
             START,
             f"_Last run: {doc['timestamp']} · `{doc['endpoint']}` · "
             f"{doc['requests']} reqs, concurrency {doc['concurrency']} · "
-            f"laravel-v @ `{sha}` · laravel-rust `{rver}` · {doc.get('runner', '')}_",
+            f"laravel-v @ `{sha}` · go.laravel.com `{gver}` · {doc.get('runner', '')}_",
             "",
             "| Framework | Requests/sec | Duration | RAM (MB) | Failed |",
             "| --------- | -----------: | -------: | -------: | -----: |",
             row("Laravel V", res["laravel-v"]),
-            row("Laravel Rust", res["laravel-rust"]),
+            row("Laravel Go", res["laravel-go"]),
             END,
         ]
     )

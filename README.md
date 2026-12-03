@@ -1,25 +1,25 @@
-# laravel-rust-bench
+# laravel-go-bench
 
-Continuous benchmark: **Laravel V** (`laravel-v/laravel`) vs **Laravel Rust** (the `laravel-rust` crate) on the same machine, same route, same load.
+Continuous benchmark: **Laravel V** (`laravel-v/laravel`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) on the same machine, same route, same load. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
 
 ## Methodology
 
 - Endpoint: `GET /` returning `Home` (both servers)
 - Load: **20,000 requests, concurrency 200**, 1,000 warmup requests
-- Host header: `localhost` (the Rust server rejects `127.0.0.1`)
+- Host: `localhost`
 - V server: built with `v -prod`, served on `:8080`
-- Rust server: `cargo build --release`, served on `:8000`
+- Go server: `CGO_ENABLED=0 go build` of `go-server/`, served on `:8000` via `PORT=8000`
 - Load generator: `bench/load.py` (stdlib-only)
 
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: 2026-12-03T21:09:21+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `27bb5b2` · laravel-rust `0.1.5` · Linux 7.0.0-1020-azure x86_64_
+_Last run: _ · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `?` · go.laravel.com `?` · _
 
 | Framework | Requests/sec | Duration | RAM (MB) | Failed |
 | --------- | -----------: | -------: | -------: | -----: |
-| Laravel V | 5148.78 | 3.88 s | 25.71 | 0 |
-| Laravel Rust | 3932.84 | 5.08 s | 18.80 | 0 |
+| Laravel V | 0.00 | 0.00 s | 0.00 | 0 |
+| Laravel Go | 0.00 | 0.00 s | 0.00 | 0 |
 <!-- /RESULTS -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).
@@ -32,13 +32,13 @@ bash bench/run.sh          # builds both, measures, writes results/latest.json
 python3 bench/report.py results/latest.json   # fold into history + README
 ```
 
-Tune with `N`, `C`, `WARMUP`, `V_PORT`, `RUST_PORT` env vars.
+Tune with `N`, `C`, `WARMUP`, `V_PORT`, `GO_PORT` env vars. Requires Go ≥ 1.27 for `go-server/` (`go.laravel.com` v0.1.1+).
 
 ## CI
 
-[`bench.yml`](.github/workflows/bench.yml) runs on every push here, nightly, manually, and whenever `laravel-v/laravel` (or `laravel-rust`, once it exists) pushes — via `repository_dispatch` — then commits the numbers back here and posts a summary.
+[`bench.yml`](.github/workflows/bench.yml) runs on every push here, nightly, manually, and whenever `laravel-v/laravel` pushes — via `repository_dispatch` — then commits the numbers back here and posts a summary.
 
-To wire a source repo, add this workflow there (needs a `BENCH_DISPATCH_TOKEN` secret: a PAT with repo access to this repo):
+To wire the Laravel V repo, keep this workflow there (needs a `BENCH_DISPATCH_TOKEN` secret: a PAT with repo access to this repo):
 
 ```yaml
 name: Notify bench
@@ -51,11 +51,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: >
-          gh api repos/laravel-v/laravel-rust-bench/dispatches
+          gh api repos/laravel-v/laravel-go-bench/dispatches
           -f event_type=laravel
           -f client_payload[sha]=${{ github.sha }}
         env:
           GH_TOKEN: ${{ secrets.BENCH_DISPATCH_TOKEN }}
 ```
 
-Use `event_type=laravel-rust` (and optionally `client_payload[laravel_rust_version]=<new version>`) from the Rust side.
+To re-pin the Go framework version from a dispatch, use `event_type=laravel-go` with `client_payload[laravel_go_version]=<version>` (or the `laravel_go_version` workflow input).
