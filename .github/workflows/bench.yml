@@ -1,0 +1,96 @@
+name: Benchmark
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [laravel, laravel-rust]
+  workflow_dispatch:
+    inputs:
+      laravel_ref:
+        description: 'laravel-v/laravel ref to benchmark'
+        default: 'main'
+      laravel_rust_version:
+        description: 'crates.io laravel-rust version (empty = Cargo.toml pin)'
+        default: ''
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bench
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: vlang/setup-v@v1
+        with:
+          version: '0.5.2'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install SQLite dev headers
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Resolve laravel ref
+        id: ref
+        run: |
+          REF="${{ inputs.laravel_ref }}"
+          if [ -z "$REF" ]; then REF="${{ github.event.client_payload.sha }}"; fi
+          if [ -z "$REF" ] || [ "$REF" = "null" ]; then REF="main"; fi
+          echo "value=$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout laravel-v/laravel
+        uses: actions/checkout@v4
+        with:
+          repository: laravel-v/laravel
+          ref: ${{ steps.ref.outputs.value }}
+          path: laravel
+
+      - name: Pin laravel-rust version (optional)
+        run: |
+          VER="${{ inputs.laravel_rust_version }}${{ github.event.client_payload.laravel_rust_version }}"
+          if [ -n "$VER" ] && [ "$VER" != "null" ]; then
+            cargo update -p laravel-rust --precise "$VER"
+          fi
+
+      - name: Run benchmark
+        run: |
+          LARAVEL_SHA="$(git -C laravel rev-parse --short HEAD)" \
+          bash bench/run.sh
+
+      - name: Record results
+        run: python3 bench/report.py results/latest.json
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/ README.md Cargo.lock
+          git diff --quiet --cached || git commit -m "bench: ${{ github.event_name }} @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push
+
+      - name: Summary
+        run: |
+          {
+            echo "## Benchmark results"
+            echo
+            python3 -c "
+          import json
+          d = json.load(open('results/latest.json'))
+          print(f\"endpoint: \`{d['endpoint']}\`, {d['requests']} reqs, concurrency {d['concurrency']}\")
+          print(f\"laravel-v @ \`{d['laravel_sha']}\`, laravel-rust \`{d['laravel_rust_version']}\`\")
+          print()
+          print('| Framework | req/s | Duration | RAM (MB) | Failed |')
+          print('| --- | ---: | ---: | ---: | ---: |')
+          for k, r in d['results'].items():
+              print(f\"| {k} | {r['req_per_sec']:.2f} | {r['duration_s']:.2f} s | {r.get('ram_mb', 0):.2f} | {r.get('failed', 0)} |\")
+          "
+          } >> "$GITHUB_STEP_SUMMARY"
