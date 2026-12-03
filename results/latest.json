@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-03T14:39:27+00:00",
+  "endpoint": "GET /",
+  "requests": 20000,
+  "concurrency": 200,
+  "laravel_sha": "65bfc9a",
+  "laravel_rust_version": "0.1.5",
+  "runner": "Linux 7.0.0-1020-azure x86_64",
+  "results": {
+    "laravel-v": {
+      "url": "http://localhost:8080/",
+      "requests": 20000,
+      "concurrency": 200,
+      "warmup": 1000,
+      "duration_s": 3.833,
+      "req_per_sec": 5218.42,
+      "ok": 20000,
+      "failed": 0,
+      "ram_mb": 25.43
+    },
+    "laravel-rust": {
+      "url": "http://localhost:8000/",
+      "requests": 20000,
+      "concurrency": 200,
+      "warmup": 1000,
+      "duration_s": 5.105,
+      "req_per_sec": 3918.02,
+      "ok": 20000,
+      "failed": 0,
+      "ram_mb": 18.67
+    }
+  }
+}
