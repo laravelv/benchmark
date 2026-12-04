@@ -16,24 +16,26 @@ Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **bare V** (`v-serve
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: 2026-12-04T11:28:19+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `364730c` · go.laravel.com `v0.1.1` · Linux 7.0.0-1020-azure x86_64_
+_Last run: 2026-12-04T13:02:45+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `5a707b8` · go.laravel.com `v0.1.1` · Linux 7.0.0-1020-azure x86_64_
 
 | Framework | Requests/sec | Duration | RAM (MB) | Failed |
 | --------- | -----------: | -------: | -------: | -----: |
-| Laravel V | 2558.55 | 7.82 s | 0.00 | 0 |
-| Laravel Go | 1795.99 | 11.14 s | 0.00 | 0 |
+| Laravel V | 18030.19 | 1.11 s | 25.40 | 0 |
+| Bare V | 18002.54 | 1.11 s | 23.20 | 0 |
+| Laravel Go | 7862.72 | 2.54 s | 41.17 | 0 |
+| Bare Go | 18349.25 | 1.09 s | 15.41 | 0 |
 <!-- /RESULTS -->
 
 ## Recent history
 
 <!-- HISTORY -->
-| Date (UTC) | laravel-v | go version | V req/s | Other req/s |
-| ---------- | --------- | ---------- | ------: | ----------: |
-| 2026-12-04 | `364730c` | `v0.1.1` | 2558.55 | Go 1795.99 |
-| 2026-12-04 | `364730c` | `v0.1.1` | 2579.13 | Go 1817.38 |
-| 2026-12-04 | `1b62b55` | `v0.1.1` | 2540.54 | Go 1779.13 |
-| 2026-12-03 | `27bb5b2` | `0.1.5` | 5148.78 | Rust 3932.84 |
-| 2026-12-03 | `65bfc9a` | `0.1.5` | 5218.42 | Rust 3918.02 |
+| Date (UTC) | laravel-v | go version | V req/s | Bare V | Bare Go | Other req/s |
+| ---------- | --------- | ---------- | ------: | -----: | ------: | ----------: |
+| 2026-12-04 | `5a707b8` | `v0.1.1` | 18030.19 | 18002.54 | 18349.25 | Go 7862.72 |
+| 2026-12-04 | `364730c` | `v0.1.1` | 2558.55 | 0.00 | 0.00 | Go 1795.99 |
+| 2026-12-04 | `364730c` | `v0.1.1` | 2579.13 | 0.00 | 0.00 | Go 1817.38 |
+| 2026-12-04 | `1b62b55` | `v0.1.1` | 2540.54 | 0.00 | 0.00 | Go 1779.13 |
+| 2026-12-03 | `27bb5b2` | `0.1.5` | 5148.78 | 0.00 | 0.00 | Rust 3932.84 |
 <!-- /HISTORY -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).
