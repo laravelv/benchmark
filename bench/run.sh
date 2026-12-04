@@ -26,6 +26,16 @@ RESULTS_JSON="${RESULTS_JSON:-$BENCH_ROOT/results/latest.json}"
 
 mkdir -p "$OUT_DIR" "$(dirname "$RESULTS_JSON")"
 
+# Laravel Go encrypts cookies/sessions and refuses to listen without a key
+# (framework `crypt.ErrMissingKey`). The reference scaffold ships an empty
+# APP_KEY in `.env.example`; the bench server has no `.env`, so mint an
+# ephemeral `base64:<32 random bytes>` key per run (same format as
+# `go run . key:generate`). An explicit APP_KEY in the environment wins.
+if [ -z "${APP_KEY:-}" ]; then
+  APP_KEY="base64:$(python3 -c 'import base64,os;print(base64.b64encode(os.urandom(32)).decode())')"
+  export APP_KEY
+fi
+
 echo "==> building Laravel V (-prod)"
 (cd "$LARAVEL_DIR" && v -prod -o "$OUT_DIR/vapp" .)
 
@@ -42,7 +52,7 @@ sample_rss() {
   # $1 = pid, $2 = tag — record peak RSS (KB) while the server runs
   local peak=0
   while kill -0 "$1" 2>/dev/null; do
-    rss=$(ps -o rss= -p "$1" 2>/dev/null | tr -d ' ' || echo 0)
+    rss=$(ps -o rss= -p "$1" 2>/dev/null | tr -cd '0-9' || true)
     rss=${rss:-0}
     if [ "$rss" -gt "$peak" ]; then peak=rss; fi
     sleep 0.2
