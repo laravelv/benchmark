@@ -1,5 +1,7 @@
 # Laravel V benchmark
 
+[![Benchmark](https://github.com/laravelv/benchmark/actions/workflows/bench.yml/badge.svg)](https://github.com/laravelv/benchmark/actions/workflows/bench.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/benchmark)](https://github.com/laravelv/benchmark/releases)
+
 Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) on the same machine, same route, same load. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
 
 ## Methodology
@@ -59,3 +61,7 @@ jobs:
 ```
 
 To re-pin the Go framework version from a dispatch, use `event_type=laravel-go` with `client_payload[laravel_go_version]=<version>` (or the `laravel_go_version` workflow input).
+
+## License
+
+MIT — see [LICENSE](LICENSE).

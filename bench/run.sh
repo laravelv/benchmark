@@ -95,6 +95,9 @@ kill $V_PID $GO_PID 2>/dev/null || true
 sleep 1
 trap - EXIT
 
+echo '==> RSS samples (tag peak_kb):'
+cat "$RSS_FILE" || true
+
 V_RSS=$(awk '$1=="vapp"{v=$2} END{print v+0}' "$RSS_FILE")
 G_RSS=$(awk '$1=="goserver"{v=$2} END{print v+0}' "$RSS_FILE")
 
