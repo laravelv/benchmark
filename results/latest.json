@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-04T11:07:08+00:00",
+  "timestamp": "2026-12-04T11:28:19+00:00",
   "endpoint": "GET /",
   "requests": 20000,
   "concurrency": 200,
@@ -12,8 +12,8 @@
       "requests": 20000,
       "concurrency": 200,
       "warmup": 1000,
-      "duration_s": 7.755,
-      "req_per_sec": 2579.13,
+      "duration_s": 7.817,
+      "req_per_sec": 2558.55,
       "ok": 20000,
       "failed": 0,
       "ram_mb": 0.0
@@ -23,8 +23,8 @@
       "requests": 20000,
       "concurrency": 200,
       "warmup": 1000,
-      "duration_s": 11.005,
-      "req_per_sec": 1817.38,
+      "duration_s": 11.136,
+      "req_per_sec": 1795.99,
       "ok": 20000,
       "failed": 0,
       "ram_mb": 0.0
