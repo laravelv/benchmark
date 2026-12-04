@@ -85,11 +85,19 @@ jobs:
 
       - name: Commit results
         run: |
+          # Two bench runs can overlap (push + dispatch + schedule). Fold this
+          # run's document onto the newest main so concurrent runs never lose
+          # rows or fail the push: save our doc, fast-forward, re-apply it.
+          cp results/latest.json /tmp/our-run.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git reset --hard origin/main
+          python3 bench/report.py /tmp/our-run.json
           git add results/ README.md go-server/go.sum
-          git diff --quiet --cached || git commit -m "bench: ${{ github.event_name }} @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push
+          git diff --quiet --cached && echo "nothing to record" && exit 0
+          git commit -m "bench: ${{ github.event_name }} @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push || echo "::warning::results push raced another run; this run's table is in the job summary"
 
       - name: Summary
         run: |
