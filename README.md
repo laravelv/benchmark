@@ -2,16 +2,16 @@
 
 [![Benchmark](https://github.com/laravelv/benchmark/actions/workflows/bench.yml/badge.svg)](https://github.com/laravelv/benchmark/actions/workflows/bench.yml) [![Integration](https://github.com/laravelv/benchmark/actions/workflows/integration.yml/badge.svg)](https://github.com/laravelv/benchmark/actions/workflows/integration.yml) [![Version](https://img.shields.io/github/v/tag/laravelv/benchmark)](https://github.com/laravelv/benchmark/releases)
 
-Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) on the same machine, same route, same load. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
+Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **bare V** (`v-server/`, plain `veb`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) vs **bare Go** (`go-server-bare/`, stdlib `net/http`) — same route, same load, same host. The bare servers measure framework overhead, not JSON shapes. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
 
 ## Methodology
 
-- Endpoint: `GET /` returning `Home` (both servers)
+- Endpoint: `GET /` returning `{"home":"Home"}` (all four servers)
 - Load: **20,000 requests, concurrency 200**, 1,000 warmup requests
 - Host: `localhost`
-- V server: built with `v -prod`, served on `:8080`
-- Go server: `CGO_ENABLED=0 go build` of `go-server/`, served on `:8000` via `PORT=8000`
-- Load generator: `bench/load.py` (stdlib-only)
+- V servers: built with `v -prod`, served on `:8080` (Laravel V) and `:8090` (bare V)
+- Go servers: `CGO_ENABLED=0 go build`, served on `:8000` (Laravel Go) and `:8010` (bare Go) via `PORT`
+- Load generator: `bench/load.vsh` (worker pool over `net/http`)
 
 ## Latest results
 
@@ -40,13 +40,15 @@ Full history: [`results/history.jsonl`](results/history.jsonl).
 
 ## Run locally
 
+Requires V (for `bench/*.vsh` and the V servers) and Go ≥ 1.27 (for `go-server/` + `go-server-bare/`). No Python, no shell scripts — everything is V:
+
 ```sh
 git clone https://github.com/laravelv/laravel.git  # into ./laravel
-bash bench/run.sh          # builds both, measures, writes results/latest.json
-python3 bench/report.py results/latest.json   # fold into history + README
+v run bench/run.vsh          # builds all four, measures, writes results/latest.json
+v run bench/report.vsh results/latest.json   # fold into history + README
 ```
 
-Tune with `N`, `C`, `WARMUP`, `V_PORT`, `GO_PORT` env vars. Requires Go ≥ 1.27 for `go-server/` (`go.laravel.com` v0.1.1+).
+Tune with `N`, `C`, `WARMUP`, `V_PORT`, `V_BARE_PORT`, `GO_PORT`, `GO_BARE_PORT` env vars.
 
 ## CI
 

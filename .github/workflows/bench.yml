@@ -76,12 +76,10 @@ jobs:
           git -C "$HOME/.vmodules/laravel" checkout v0.5.0
 
       - name: Run benchmark
-        run: |
-          LARAVEL_SHA="$(git -C laravel rev-parse --short HEAD)" \
-          bash bench/run.sh
+        run: v run bench/run.vsh
 
       - name: Record results
-        run: python3 bench/report.py results/latest.json
+        run: v run bench/report.vsh results/latest.json
 
       - name: Commit results
         run: |
@@ -93,26 +91,12 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git reset --hard origin/main
-          python3 bench/report.py /tmp/our-run.json
-          git add results/ README.md go-server/go.sum
+          v run bench/report.vsh /tmp/our-run.json
+          git add results/ README.md
+          git add go-server/go.sum go-server-bare/go.sum 2>/dev/null || true
           git diff --quiet --cached && echo "nothing to record" && exit 0
           git commit -m "bench: ${{ github.event_name }} @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git push || echo "::warning::results push raced another run; this run's table is in the job summary"
 
       - name: Summary
-        run: |
-          {
-            echo "## Benchmark results"
-            echo
-            python3 -c "
-          import json
-          d = json.load(open('results/latest.json'))
-          print(f\"endpoint: \`{d['endpoint']}\`, {d['requests']} reqs, concurrency {d['concurrency']}\")
-          print(f\"laravel-v @ \`{d['laravel_sha']}\`, go.laravel.com \`{d['laravel_go_version']}\`\")
-          print()
-          print('| Framework | req/s | Duration | RAM (MB) | Failed |')
-          print('| --- | ---: | ---: | ---: | ---: |')
-          for k, r in d['results'].items():
-              print(f\"| {k} | {r['req_per_sec']:.2f} | {r['duration_s']:.2f} s | {r.get('ram_mb', 0):.2f} | {r.get('failed', 0)} |\")
-          "
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: v run bench/report.vsh results/latest.json --table >> "$GITHUB_STEP_SUMMARY"

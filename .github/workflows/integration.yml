@@ -41,6 +41,10 @@ jobs:
           unzip -q /tmp/v_linux.zip -d "$HOME/vlang"
           if [ -x "$HOME/vlang/v/v" ]; then echo "$HOME/vlang/v" >> "$GITHUB_PATH"; else echo "$HOME/vlang" >> "$GITHUB_PATH"; fi
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,6 +52,7 @@ jobs:
       - name: Check toolchains
         run: |
           v version
+          go version
           node --version
 
       - name: Resolve refs
@@ -92,6 +97,11 @@ jobs:
           repository: laravelv/laravel
           ref: ${{ steps.ref.outputs.laravel }}
           path: laravel
+
+      - name: Bare servers build (v-server -prod + go-server-bare)
+        run: |
+          v -prod -o /tmp/vserver v-server
+          (cd go-server-bare && go mod tidy && CGO_ENABLED=0 go build -o /tmp/gobareserver .)
 
       - name: Skeleton gates (fmt, vet, check, tests, bench, docs)
         run: |
@@ -202,10 +212,11 @@ jobs:
             echo
             echo "| Gate | Result |"
             echo "| ---- | ------ |"
-            echo "| framework @ \`${{ steps.ref.outputs.framework }}\` vet+test | ✅ |"
-            echo "| laravel @ \`${{ steps.ref.outputs.laravel }}\` fmt/vet/check/tests/bench/docs | ✅ |"
+            echo "| framework vet+test | ✅ |"
+            echo "| laravel fmt/vet/check/tests/bench/docs | ✅ |"
             echo "| laravel -prod build | ✅ |"
-            echo "| 7× laravelv.* packages vet+test | ✅ |"
+            echo "| bare V + bare Go servers build | ✅ |"
+            echo "| 7 packages vet+test | ✅ |"
             echo "| consumer (laravel + laravelv.*) | ✅ |"
             echo "| docs site build | ✅ |"
           } >> "$GITHUB_STEP_SUMMARY"
