@@ -14,12 +14,12 @@ Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **Laravel Go** (the 
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: _ · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `?` · go.laravel.com `?` · _
+_Last run: 2026-12-04T10:53:49+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `1b62b55` · go.laravel.com `v0.1.1` · Linux 7.0.0-1020-azure x86_64_
 
 | Framework | Requests/sec | Duration | RAM (MB) | Failed |
 | --------- | -----------: | -------: | -------: | -----: |
-| Laravel V | 0.00 | 0.00 s | 0.00 | 0 |
-| Laravel Go | 0.00 | 0.00 s | 0.00 | 0 |
+| Laravel V | 2540.54 | 7.87 s | 0.00 | 0 |
+| Laravel Go | 1779.13 | 11.24 s | 0.00 | 0 |
 <!-- /RESULTS -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).

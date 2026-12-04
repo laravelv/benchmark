@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-03T21:09:21+00:00",
+  "timestamp": "2026-12-04T10:53:49+00:00",
   "endpoint": "GET /",
   "requests": 20000,
   "concurrency": 200,
-  "laravel_sha": "27bb5b2",
-  "laravel_rust_version": "0.1.5",
+  "laravel_sha": "1b62b55",
+  "laravel_go_version": "v0.1.1",
   "runner": "Linux 7.0.0-1020-azure x86_64",
   "results": {
     "laravel-v": {
@@ -12,22 +12,22 @@
       "requests": 20000,
       "concurrency": 200,
       "warmup": 1000,
-      "duration_s": 3.884,
-      "req_per_sec": 5148.78,
+      "duration_s": 7.872,
+      "req_per_sec": 2540.54,
       "ok": 20000,
       "failed": 0,
-      "ram_mb": 25.71
+      "ram_mb": 0.0
     },
-    "laravel-rust": {
+    "laravel-go": {
       "url": "http://localhost:8000/",
       "requests": 20000,
       "concurrency": 200,
       "warmup": 1000,
-      "duration_s": 5.085,
-      "req_per_sec": 3932.84,
+      "duration_s": 11.241,
+      "req_per_sec": 1779.13,
       "ok": 20000,
       "failed": 0,
-      "ram_mb": 18.8
+      "ram_mb": 0.0
     }
   }
 }
