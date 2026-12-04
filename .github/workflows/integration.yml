@@ -1,0 +1,211 @@
+name: Integration
+
+# Org-wide interop gate: proves every laravelv repo sits on each other —
+# framework + skeleton + all laravelv.* packages + docs site build, wired
+# exactly as consumers wire them (~/.vmodules). The heavy head-to-head
+# load numbers stay in bench.yml; this job is the fast correctness mesh.
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [laravel, framework]
+  workflow_dispatch:
+    inputs:
+      laravel_ref:
+        description: 'laravelv/laravel ref to check'
+        default: 'main'
+      framework_ref:
+        description: 'laravelv/framework ref to check'
+        default: 'main'
+  schedule:
+    - cron: '0 4 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration
+  cancel-in-progress: true
+
+jobs:
+  interop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install V 0.5.2 (prebuilt)
+        run: |
+          curl -fsSL -o /tmp/v_linux.zip https://github.com/vlang/v/releases/download/0.5.2/v_linux.zip
+          rm -rf "$HOME/vlang" && mkdir -p "$HOME/vlang"
+          unzip -q /tmp/v_linux.zip -d "$HOME/vlang"
+          if [ -x "$HOME/vlang/v/v" ]; then echo "$HOME/vlang/v" >> "$GITHUB_PATH"; else echo "$HOME/vlang" >> "$GITHUB_PATH"; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check toolchains
+        run: |
+          v version
+          node --version
+
+      - name: Resolve refs
+        id: ref
+        run: |
+          LARAVEL_REF="${{ inputs.laravel_ref }}"
+          FRAMEWORK_REF="${{ inputs.framework_ref }}"
+          if [ "${{ github.event.action }}" = "laravel" ]; then
+            LARAVEL_REF="${{ github.event.client_payload.sha }}"
+          fi
+          if [ "${{ github.event.action }}" = "framework" ]; then
+            FRAMEWORK_REF="${{ github.event.client_payload.sha }}"
+          fi
+          [ -z "$LARAVEL_REF" ] || [ "$LARAVEL_REF" = "null" ] && LARAVEL_REF="main" || true
+          [ -z "$FRAMEWORK_REF" ] || [ "$FRAMEWORK_REF" = "null" ] && FRAMEWORK_REF="main" || true
+          echo "laravel=$LARAVEL_REF" >> "$GITHUB_OUTPUT"
+          echo "framework=$FRAMEWORK_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout laravelv/framework
+        uses: actions/checkout@v4
+        with:
+          repository: laravelv/framework
+          ref: ${{ steps.ref.outputs.framework }}
+          path: framework
+
+      - name: Framework gates (vet + test)
+        run: |
+          cd framework
+          v fmt -l .
+          v vet .
+          v test .
+
+      - name: Install framework as laravel module
+        run: |
+          rm -rf "$HOME/.vmodules/laravel"
+          cp -r framework "$HOME/.vmodules/laravel"
+          rm -rf "$HOME/.vmodules/laravel/.git"
+
+      - name: Checkout laravelv/laravel
+        uses: actions/checkout@v4
+        with:
+          repository: laravelv/laravel
+          ref: ${{ steps.ref.outputs.laravel }}
+          path: laravel
+
+      - name: Skeleton gates (fmt, vet, check, tests, bench, docs)
+        run: |
+          cd laravel
+          v fmt -l .
+          v vet .
+          v -check main.v
+          v test tests/
+          v run benchmarks/suite.v
+          v run tools/gen_docs.v
+
+      - name: Skeleton -prod build
+        run: |
+          cd laravel
+          v -prod -o /tmp/vapp .
+
+      - name: Checkout + install laravelv.* packages
+        run: |
+          mkdir -p "$HOME/.vmodules/laravelv"
+          for pkg in broadcasting cache filesystem mail session validation workflows; do
+            rm -rf "$pkg"
+            git clone --depth 1 "https://github.com/laravelv/$pkg" "$pkg"
+            rm -rf "$HOME/.vmodules/laravelv/$pkg"
+            cp -r "$pkg" "$HOME/.vmodules/laravelv/$pkg"
+            rm -rf "$HOME/.vmodules/laravelv/$pkg/.git"
+          done
+
+      - name: Package gates (vet + test each)
+        run: |
+          for pkg in broadcasting cache filesystem mail session validation workflows; do
+            echo "==> $pkg"
+            (cd "$pkg" && v fmt -l . && v vet . && v test .)
+          done
+
+      - name: Consumer check (import laravel + laravelv.* together)
+        run: |
+          mkdir -p consumer && cat > consumer/consumer.v <<'EOF'
+          module main
+
+          import laravel
+          import laravelv.cache
+          import laravelv.session
+          import laravelv.validation
+          import laravelv.filesystem
+          import laravelv.mail
+          import laravelv.broadcasting
+          import laravelv.workflows
+          import os
+
+          fn main() {
+              mut app := laravel.new_application()
+              app.bind[laravel.Cache](laravel.new_cache())
+
+              mut c := cache.new_cache()
+              c.put('k', 'v', 60)
+              assert c.get[string]('k') or { '' } == 'v'
+
+              mut s := session.new_session()
+              s.put('user', 'alice')
+              assert s.get('user') or { '' } == 'alice'
+
+              val := validation.new_validator()
+              _ := val.validate({ 'title': 'hi' }, { 'title': 'required|max:255' }) or {
+                  panic(err)
+              }
+
+              dir := os.join_path(os.temp_dir(), 'lv_consumer_fs')
+              f := filesystem.new_filesystem(dir)
+              f.put('hello.txt', 'hi') or { panic(err) }
+              assert f.get('hello.txt') or { '' } == 'hi'
+
+              mut m := mail.new_mailable('a@x.io', 'Hi', 'Body')
+              m.as_markdown()
+              mut svc := mail.new_mailer_service(mail.new_log_mailer(os.join_path(os.temp_dir(),
+                  'lv_consumer_mail.log')))
+              svc.send(m) or { panic(err) }
+              assert svc.sent_count() == 1
+
+              mut w := broadcasting.new_websocket_server(18099, '/ws')
+              w.set_ping_interval(10)
+              assert w.get_ping_interval() == 10
+
+              mut wf := workflows.new_workflow('consumer-42')
+              wf.set('step', 'charged')
+              assert wf.get('step') or { '' } == 'charged'
+
+              println('laravelv.* consumer OK')
+          }
+          EOF
+          v run consumer/consumer.v
+
+      - name: Checkout laravelv/docs
+        uses: actions/checkout@v4
+        with:
+          repository: laravelv/docs
+          path: docs-site
+
+      - name: Docs site build
+        run: |
+          cd docs-site
+          npm ci
+          npm run docs:build
+
+      - name: Summary
+        run: |
+          {
+            echo "## Integration: everything sits on each other"
+            echo
+            echo "| Gate | Result |"
+            echo "| ---- | ------ |"
+            echo "| framework @ \`${{ steps.ref.outputs.framework }}\` vet+test | ✅ |"
+            echo "| laravel @ \`${{ steps.ref.outputs.laravel }}\` fmt/vet/check/tests/bench/docs | ✅ |"
+            echo "| laravel -prod build | ✅ |"
+            echo "| 7× laravelv.* packages vet+test | ✅ |"
+            echo "| consumer (laravel + laravelv.*) | ✅ |"
+            echo "| docs site build | ✅ |"
+          } >> "$GITHUB_STEP_SUMMARY"
