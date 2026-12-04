@@ -6,7 +6,7 @@
 #
 # Env:
 #   BENCH_ROOT  repo root (default: parent of this script's dir)
-#   LARAVEL_DIR checkout of laravel-v/laravel (default: $BENCH_ROOT/laravel)
+#   LARAVEL_DIR checkout of laravelv/laravel (default: $BENCH_ROOT/laravel)
 #   LARAVEL_SHA sha label recorded in results (default: git rev-parse of LARAVEL_DIR)
 #   V_PORT      (default 8080)  GO_PORT (default 8000)
 #   N           requests (default 20000)  C (default 200)  WARMUP (default 1000)

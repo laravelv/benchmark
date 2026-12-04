@@ -1,6 +1,6 @@
-# laravel-go-bench
+# Laravel V benchmark
 
-Continuous benchmark: **Laravel V** (`laravel-v/laravel`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) on the same machine, same route, same load. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
+Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **Laravel Go** (the official [`laravel/go`](https://github.com/laravel/go) framework, `go.laravel.com`) on the same machine, same route, same load. Methodology follows the [2026 framework benchmarking](https://github.com/laravel/laravel-framework-benchmarking-2026): same route, same load, same host — reduced here to a single `GET /` so CI runs in minutes.
 
 ## Methodology
 
@@ -27,7 +27,7 @@ Full history: [`results/history.jsonl`](results/history.jsonl).
 ## Run locally
 
 ```sh
-git clone https://github.com/laravel-v/laravel.git  # into ./laravel
+git clone https://github.com/laravelv/laravel.git  # into ./laravel
 bash bench/run.sh          # builds both, measures, writes results/latest.json
 python3 bench/report.py results/latest.json   # fold into history + README
 ```
@@ -36,7 +36,7 @@ Tune with `N`, `C`, `WARMUP`, `V_PORT`, `GO_PORT` env vars. Requires Go ≥ 1.27
 
 ## CI
 
-[`bench.yml`](.github/workflows/bench.yml) runs on every push here, nightly, manually, and whenever `laravel-v/laravel` pushes — via `repository_dispatch` — then commits the numbers back here and posts a summary.
+[`bench.yml`](.github/workflows/bench.yml) runs on every push here, nightly, manually, and whenever `laravelv/laravel` pushes — via `repository_dispatch` — then commits the numbers back here and posts a summary.
 
 To wire the Laravel V repo, keep this workflow there (needs a `BENCH_DISPATCH_TOKEN` secret: a PAT with repo access to this repo):
 
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: >
-          gh api repos/laravel-v/laravel-go-bench/dispatches
+          gh api repos/laravelv/benchmark/dispatches
           -f event_type=laravel
           -f client_payload[sha]=${{ github.sha }}
         env:

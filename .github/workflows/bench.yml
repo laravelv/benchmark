@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       laravel_ref:
-        description: 'laravel-v/laravel ref to benchmark'
+        description: 'laravelv/laravel ref to benchmark'
         default: 'main'
       laravel_go_version:
         description: 'go.laravel.com version (empty = go.mod pin)'
@@ -55,10 +55,10 @@ jobs:
           if [ -z "$REF" ] || [ "$REF" = "null" ]; then REF="main"; fi
           echo "value=$REF" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout laravel-v/laravel
+      - name: Checkout laravelv/laravel
         uses: actions/checkout@v4
         with:
-          repository: laravel-v/laravel
+          repository: laravelv/laravel
           ref: ${{ steps.ref.outputs.value }}
           path: laravel
 
