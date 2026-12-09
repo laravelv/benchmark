@@ -16,6 +16,9 @@ func Web(route *routing.Router, _ *config.Config) {
 	route.Get("/", func(_ *web.Request) *web.Response {
 		return web.JSON(map[string]string{"home": "Home"})
 	})
+	route.Get("/tasks", func(_ *web.Request) *web.Response {
+		return web.JSON([]string{})
+	})
 }
 
 func main() {

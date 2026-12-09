@@ -24,6 +24,14 @@ pub fn (mut app App) index(mut ctx Ctx) veb.Result {
 	})
 }
 
+// JSON-list workload: a fixed empty array, byte-identical across all four
+// bench servers. It exercises each framework's real dispatch + JSON path
+// (the Laravel V app answers from its real `/tasks` handler/ORM).
+@['/tasks'; get]
+pub fn (mut app App) tasks(mut ctx Ctx) veb.Result {
+	return ctx.json([]string{})
+}
+
 fn main() {
 	port := (os.getenv_opt('PORT') or { '8090' }).int()
 	mut app := App{}

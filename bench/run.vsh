@@ -8,7 +8,7 @@
 //
 // Env (all optional):
 //   BENCH_ROOT  repo root (default: . — run from the repo root)
-//   LARAVEL_DIR checkout of laravelv/laravel (default: $BENCH_ROOT/laravel)
+//   LARAVEL_DIR checkout of laravelv/skeleton (default: $BENCH_ROOT/laravel)
 //   V_PORT      (default 8080)  V_BARE_PORT (default 8090)
 //   GO_PORT     (default 8000)  GO_BARE_PORT (default 8010)
 //   N           requests (default 20000)  C (default 200)  WARMUP (default 1000)
@@ -224,38 +224,53 @@ fn main() {
 		s.proc = start_server(s.bin, s.env)
 	}
 	urls := {
-		'laravel-v':  'http://localhost:${v_port}/'
-		'bare-v':     'http://localhost:${v_bare_port}/'
-		'laravel-go': 'http://localhost:${go_port}/'
-		'bare-go':    'http://localhost:${go_bare_port}/'
+		'laravel-v':  'http://localhost:${v_port}'
+		'bare-v':     'http://localhost:${v_bare_port}'
+		'laravel-go': 'http://localhost:${go_port}'
+		'bare-go':    'http://localhost:${go_bare_port}'
 	}
-	for _, url in urls {
-		wait_ready(url)
+	endpoints := env_or('ENDPOINTS', '/ /tasks').fields()
+	for _, endpoint in endpoints {
+		for _, url in urls {
+			wait_ready(url + endpoint)
+		}
 	}
 
-	println('==> measuring (N=${n} C=${c} warmup=${warmup})')
-	mut raws := map[string]string{}
-	mut ram := map[string]int{}
-	for _, s in servers {
-		port := s.env['PORT'] or { '?' }
-		url := urls[s.name] or { panic('no url for ${s.name}') }
-		println('==> measuring ${s.name} (:${port})')
-		out := must_execute(['v', 'run', '${bench_root}/bench/load.vsh', url, n, c, warmup])
-		line := out.trim_space().split_into_lines().last()
-		raws[s.name] = line
-		ram[s.name] = peak_rss_kb(s.proc.pid)
+	println('==> measuring (N=${n} C=${c} warmup=${warmup} endpoints=${endpoints.join(',')})')
+	u := os.uname()
+	runner := '${u.sysname} ${u.release} ${u.machine}'
+	for ei, endpoint in endpoints {
+		mut raws := map[string]string{}
+		for _, s in servers {
+			port := s.env['PORT'] or { '?' }
+			url := (urls[s.name] or { panic('no url for ${s.name}') }) + endpoint
+			println('==> measuring ${s.name} (:${port}${endpoint})')
+			out := must_execute(['v', 'run', '${bench_root}/bench/load.vsh', url, n, c, warmup])
+			line := out.trim_space().split_into_lines().last()
+			raws[s.name] = line
+		}
+		mut ram := map[string]int{}
+		for _, s in servers {
+			ram[s.name] = peak_rss_kb(s.proc.pid)
+		}
+		doc := '{"timestamp": "${timestamp_utc()}", "endpoint": "GET ${endpoint}", "requests": ${n}, "concurrency": ${c}, "laravel_sha": "${laravel_sha}", "laravel_go_version": "${go_ver}", "runner": "${runner}", "results": {${results_json_obj(raws, ram)}}}'
+		target := if ei == 0 { results_json } else { results_json.all_before('.json') + slug_of(endpoint) + '.json' }
+		os.write_file(target, doc + '\n') or { panic(err) }
+		println('==> wrote ${target}')
+		println(doc)
 	}
 
 	for mut s in servers {
 		s.proc.signal_kill()
 	}
+}
 
-	u := os.uname()
-	doc := '{"timestamp": "${timestamp_utc()}", "endpoint": "GET /", "requests": ${n}, "concurrency": ${c}, "laravel_sha": "${laravel_sha}", "laravel_go_version": "${go_ver}", "runner": "${u.sysname} ${u.release} ${u.machine}", "results": {${results_json_obj(raws, ram)}}}'
-	os.write_file(results_json, doc + '\n') or { panic(err) }
-
-	println('==> wrote ${results_json}')
-	println(doc)
+fn slug_of(endpoint string) string {
+	slug := endpoint.trim('/').replace('/', '-')
+	if slug == '' {
+		return ''
+	}
+	return '-' + slug
 }
 
 fn results_json_obj(raws map[string]string, ram map[string]int) string {
@@ -266,7 +281,7 @@ fn results_json_obj(raws map[string]string, ram map[string]int) string {
 			map[string]json2.Any{}
 		}
 		ram_mb := f64(ram[name] or { 0 }) / 1024.0
-		parts << '"${name}": {"url": "${astr(m, 'url')}", "requests": ${int(anum(m, 'requests'))}, "concurrency": ${int(anum(m, 'concurrency'))}, "warmup": ${int(anum(m, 'warmup'))}, "duration_s": ${anum(m, 'duration_s'):.3f}, "req_per_sec": ${anum(m, 'req_per_sec'):.2f}, "ok": ${int(anum(m, 'ok'))}, "failed": ${int(anum(m, 'failed'))}, "ram_mb": ${ram_mb:.2f}}'
+		parts << '"${name}": {"url": "${astr(m, 'url')}", "requests": ${int(anum(m, 'requests'))}, "concurrency": ${int(anum(m, 'concurrency'))}, "warmup": ${int(anum(m, 'warmup'))}, "duration_s": ${anum(m, 'duration_s'):.3f}, "req_per_sec": ${anum(m, 'req_per_sec'):.2f}, "ok": ${int(anum(m, 'ok'))}, "failed": ${int(anum(m, 'failed'))}, "p50_ms": ${anum(m, 'p50_ms'):.2f}, "p95_ms": ${anum(m, 'p95_ms'):.2f}, "p99_ms": ${anum(m, 'p99_ms'):.2f}, "ram_mb": ${ram_mb:.2f}}'
 	}
 	return parts.join(',')
 }

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       laravel_ref:
-        description: 'laravelv/laravel ref to benchmark'
+        description: 'laravelv/skeleton ref to benchmark'
         default: 'main'
       laravel_go_version:
         description: 'go.laravel.com version (empty = go.mod pin)'
@@ -55,10 +55,10 @@ jobs:
           if [ -z "$REF" ] || [ "$REF" = "null" ]; then REF="main"; fi
           echo "value=$REF" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout laravelv/laravel
+      - name: Checkout laravelv/skeleton
         uses: actions/checkout@v4
         with:
-          repository: laravelv/laravel
+          repository: laravelv/skeleton
           ref: ${{ steps.ref.outputs.value }}
           path: laravel
 
@@ -69,11 +69,11 @@ jobs:
             (cd go-server && go get "go.laravel.com@$VER" && go mod tidy)
           fi
 
-      - name: Install laravelv/framework
+      - name: Install laravelv/laravel
         run: |
-          rm -rf "$HOME/.vmodules/laravel"
-          git clone https://github.com/laravelv/framework "$HOME/.vmodules/laravel"
-          git -C "$HOME/.vmodules/laravel" checkout v0.5.0
+          rm -rf "$HOME/.vmodules/laravelv/laravel"
+          git clone https://github.com/laravelv/laravel "$HOME/.vmodules/laravelv/laravel"
+          git -C "$HOME/.vmodules/laravelv/laravel" checkout v0.6.0
 
       - name: Run benchmark
         run: v run bench/run.vsh

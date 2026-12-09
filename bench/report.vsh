@@ -19,6 +19,9 @@ struct LoadResult {
 	req_per_sec f64
 	ok          int
 	failed      int
+	p50_ms      f64
+	p95_ms      f64
+	p99_ms      f64
 	ram_mb      f64
 }
 
@@ -40,10 +43,18 @@ const hstart_marker = '<!-- HISTORY -->'
 const hend_marker = '<!-- /HISTORY -->'
 
 fn goversion(doc BenchDoc) string {
-	if doc.laravel_go_version != '' {
-		return doc.laravel_go_version
+	ver := if doc.laravel_go_version != '' {
+		doc.laravel_go_version
+	} else {
+		doc.laravel_rust_version
 	}
-	return doc.laravel_rust_version
+	if ver == '' {
+		return '?'
+	}
+	if ver.starts_with('v') {
+		return ver
+	}
+	return 'v' + ver
 }
 
 fn res_of(doc BenchDoc, key string) LoadResult {
@@ -54,8 +65,15 @@ fn num(x f64) string {
 	return '${x:.2f}'
 }
 
+fn lat(x f64) string {
+	if x <= 0.0 {
+		return '-'
+	}
+	return '${x:.2f}'
+}
+
 fn row(name string, r LoadResult) string {
-	return '| ${name} | ${num(r.req_per_sec)} | ${num(r.duration_s)} s | ${num(r.ram_mb)} | ${r.failed} |'
+	return '| ${name} | ${num(r.req_per_sec)} | ${num(r.duration_s)} s | ${lat(r.p95_ms)} ms | ${num(r.ram_mb)} | ${r.failed} |'
 }
 
 fn table(doc BenchDoc) string {
@@ -63,8 +81,8 @@ fn table(doc BenchDoc) string {
 	out << start_marker
 	out << '_Last run: ${doc.timestamp} · `${doc.endpoint}` · ${doc.requests} reqs, concurrency ${doc.concurrency} · laravel-v @ `${doc.laravel_sha}` · go.laravel.com `${goversion(doc)}` · ${doc.runner}_'
 	out << ''
-	out << '| Framework | Requests/sec | Duration | RAM (MB) | Failed |'
-	out << '| --------- | -----------: | -------: | -------: | -----: |'
+	out << '| Framework | Requests/sec | Duration | p95 latency | RAM (MB) | Failed |'
+	out << '| --------- | -----------: | -------: | ----------: | -------: | -----: |'
 	out << row('Laravel V', res_of(doc, 'laravel-v'))
 	out << row('Bare V', res_of(doc, 'bare-v'))
 	out << row('Laravel Go', res_of(doc, 'laravel-go'))
@@ -85,19 +103,26 @@ fn history_table(history []BenchDoc) string {
 	}
 	mut out := []string{}
 	out << hstart_marker
-	out << '| Date (UTC) | laravel-v | go version | V req/s | Bare V | Bare Go | Other req/s |'
-	out << '| ---------- | --------- | ---------- | ------: | -----: | ------: | ----------: |'
+	out << '| Date (UTC) | laravel-v | go version | V req/s | Bare V | Laravel Go | Bare Go | Rust req/s |'
+	out << '| ---------- | --------- | ---------- | ------: | -----: | ---------: | ------: | --------: |'
 	for i := recent.len - 1; i >= 0; i-- {
 		doc := recent[i]
-		name := if 'laravel-go' in doc.results { 'Go' } else { 'Rust' }
-		other := if name == 'Go' { res_of(doc, 'laravel-go') } else { res_of(doc, 'laravel-rust') }
-		bv := res_of(doc, 'bare-v')
-		bg := res_of(doc, 'bare-go')
 		lv := res_of(doc, 'laravel-v')
-		out << '| ${doc.timestamp[..10]} | `${doc.laravel_sha}` | `${goversion(doc)}` | ${num(lv.req_per_sec)} | ${num(bv.req_per_sec)} | ${num(bg.req_per_sec)} | ${name} ${num(other.req_per_sec)} |'
+		bv := res_of(doc, 'bare-v')
+		lg := res_of(doc, 'laravel-go')
+		bg := res_of(doc, 'bare-go')
+		rs := res_of(doc, 'laravel-rust')
+		out << '| ${doc.timestamp[..10]} | `${doc.laravel_sha}` | `${goversion(doc)}` | ${cell(lv.req_per_sec)} | ${cell(bv.req_per_sec)} | ${cell(lg.req_per_sec)} | ${cell(bg.req_per_sec)} | ${cell(rs.req_per_sec)} |'
 	}
 	out << hend_marker
 	return out.join('\n')
+}
+
+fn cell(x f64) string {
+	if x <= 0.0 {
+		return '-'
+	}
+	return num(x)
 }
 
 fn render(readme string, latest BenchDoc, history []BenchDoc) string {
