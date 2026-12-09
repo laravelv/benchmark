@@ -16,14 +16,14 @@ Continuous benchmark: **Laravel V** (`laravelv/laravel`) vs **bare V** (`v-serve
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: 2026-12-08T14:13:36+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `5a707b8` · go.laravel.com `v0.1.1` · Linux 7.0.0-1020-azure x86_64_
+_Last run: 2026-12-09T16:22:34+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `5a707b8` · go.laravel.com `v0.1.1` · Linux 7.0.0-1020-azure x86_64_
 
 | Framework | Requests/sec | Duration | RAM (MB) | Failed |
 | --------- | -----------: | -------: | -------: | -----: |
-| Laravel V | 15038.80 | 1.33 s | 25.58 | 0 |
-| Bare V | 18390.68 | 1.09 s | 23.37 | 0 |
-| Laravel Go | 7948.56 | 2.52 s | 41.18 | 0 |
-| Bare Go | 17795.25 | 1.12 s | 15.75 | 0 |
+| Laravel V | 18333.09 | 1.09 s | 25.49 | 0 |
+| Bare V | 18795.27 | 1.06 s | 23.32 | 0 |
+| Laravel Go | 7904.27 | 2.53 s | 40.51 | 0 |
+| Bare Go | 17834.64 | 1.12 s | 15.54 | 0 |
 <!-- /RESULTS -->
 
 ## Recent history
@@ -31,11 +31,11 @@ _Last run: 2026-12-08T14:13:36+00:00 · `GET /` · 20000 reqs, concurrency 200 �
 <!-- HISTORY -->
 | Date (UTC) | laravel-v | go version | V req/s | Bare V | Bare Go | Other req/s |
 | ---------- | --------- | ---------- | ------: | -----: | ------: | ----------: |
+| 2026-12-09 | `5a707b8` | `v0.1.1` | 18333.09 | 18795.27 | 17834.64 | Go 7904.27 |
 | 2026-12-08 | `5a707b8` | `v0.1.1` | 15038.80 | 18390.68 | 17795.25 | Go 7948.56 |
 | 2026-12-07 | `5a707b8` | `v0.1.1` | 19033.26 | 18874.39 | 18264.25 | Go 8319.26 |
 | 2026-12-06 | `5a707b8` | `v0.1.1` | 21835.24 | 22507.44 | 22245.94 | Go 9956.63 |
 | 2026-12-05 | `5a707b8` | `v0.1.1` | 19654.20 | 19979.12 | 20228.45 | Go 8202.03 |
-| 2026-12-04 | `5a707b8` | `v0.1.1` | 18328.56 | 19018.26 | 16584.54 | Go 8070.51 |
 <!-- /HISTORY -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).
