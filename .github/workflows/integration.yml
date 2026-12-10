@@ -149,12 +149,12 @@ jobs:
             (cd "$pkg" && v fmt -l . && v vet . && v test .)
           done
 
-      - name: Consumer check (import laravel + laravelv.* together)
+      - name: Consumer check (import laravelv.laravel + laravelv.* together)
         run: |
           mkdir -p consumer && cat > consumer/consumer.v <<'EOF'
           module main
 
-          import laravel
+          import laravelv.laravel
           import laravelv.cache
           import laravelv.session
           import laravelv.validation
