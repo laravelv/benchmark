@@ -81,7 +81,7 @@ jobs:
       - name: Install framework packages
         run: |
           mkdir -p "$HOME/.vmodules/laravelv"
-          for p in session workflows mail filesystem broadcasting validation; do
+          for p in session workflows mail filesystem broadcast validation; do
             rm -rf "$HOME/.vmodules/laravelv/$p"
             git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
           done
@@ -99,7 +99,7 @@ jobs:
           cp -r framework "$HOME/.vmodules/laravelv/laravel"
           rm -rf "$HOME/.vmodules/laravelv/laravel/.git"
           mkdir -p "$HOME/.vmodules/laravelv"
-          for p in session workflows mail filesystem broadcasting validation; do
+          for p in session workflows mail filesystem broadcast validation; do
             rm -rf "$HOME/.vmodules/laravelv/$p"
             git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
           done
@@ -134,7 +134,7 @@ jobs:
       - name: Checkout + install laravelv.* packages
         run: |
           mkdir -p "$HOME/.vmodules/laravelv"
-          for pkg in broadcasting cache filesystem mail session validation workflows; do
+          for pkg in broadcast cache filesystem mail session validation workflows; do
             rm -rf "$pkg"
             git clone --depth 1 "https://github.com/laravelv/$pkg" "$pkg"
             rm -rf "$HOME/.vmodules/laravelv/$pkg"
@@ -144,7 +144,7 @@ jobs:
 
       - name: Package gates (vet + test each)
         run: |
-          for pkg in broadcasting cache filesystem mail session validation workflows; do
+          for pkg in broadcast cache filesystem mail session validation workflows; do
             echo "==> $pkg"
             (cd "$pkg" && v fmt -l . && v vet . && v test .)
           done
@@ -160,7 +160,7 @@ jobs:
           import laravelv.validation
           import laravelv.filesystem
           import laravelv.mail
-          import laravelv.broadcasting
+          import laravelv.broadcast
           import laravelv.workflows
           import os
 
@@ -193,7 +193,7 @@ jobs:
               svc.send(m) or { panic(err) }
               assert svc.sent_count() == 1
 
-              mut w := broadcasting.new_websocket_server(18099, '/ws')
+              mut w := broadcast.new_websocket_server(18099, '/ws')
               w.set_ping_interval(10)
               assert w.get_ping_interval() == 10
 
@@ -290,7 +290,7 @@ jobs:
       - name: Install framework packages
         run: |
           mkdir -p "$HOME/.vmodules/laravelv"
-          for p in session workflows mail filesystem broadcasting validation; do
+          for p in session workflows mail filesystem broadcast validation; do
             rm -rf "$HOME/.vmodules/laravelv/$p"
             git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
           done
@@ -329,8 +329,8 @@ jobs:
         env:
           LARAVEL_V_LOOPBACK: 1
         run: |
-          git clone --depth 1 https://github.com/laravelv/broadcasting broadcasting
-          cd broadcasting
+          git clone --depth 1 https://github.com/laravelv/broadcast broadcast
+          cd broadcast
           v test .
 
       - name: Postgres driver probe (documents the toolchain blocker)
@@ -364,7 +364,7 @@ jobs:
             echo "| Redis (cache/locks/queue/broadcast/session) | exercised by gated tests |"
             echo "| SMTP catcher (real delivery) | asserted via Mailpit API |"
             echo "| S3-compatible (real PUT/GET/DELETE) | exercised by gated tests |"
-            echo "| WebSocket loopback (strict) | broadcasting package test |"
+            echo "| WebSocket loopback (strict) | broadcast package test |"
             echo "| Postgres (driver probe) | blocked: no linkable libpq in toolchain |"
             echo "| Inertia browser adapters | manual (see INERTIA_MATRIX.md) |"
           } >> "$GITHUB_STEP_SUMMARY"
