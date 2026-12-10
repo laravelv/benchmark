@@ -78,6 +78,14 @@ jobs:
           ref: ${{ steps.ref.outputs.framework }}
           path: framework
 
+      - name: Install framework packages
+        run: |
+          mkdir -p "$HOME/.vmodules/laravelv"
+          for p in session workflows mail filesystem broadcasting validation; do
+            rm -rf "$HOME/.vmodules/laravelv/$p"
+            git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
+          done
+
       - name: Framework gates (vet + test)
         run: |
           cd framework
