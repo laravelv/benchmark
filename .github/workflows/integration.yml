@@ -90,6 +90,11 @@ jobs:
           rm -rf "$HOME/.vmodules/laravelv/laravel"
           cp -r framework "$HOME/.vmodules/laravelv/laravel"
           rm -rf "$HOME/.vmodules/laravelv/laravel/.git"
+          mkdir -p "$HOME/.vmodules/laravelv"
+          for p in session workflows mail filesystem broadcasting validation; do
+            rm -rf "$HOME/.vmodules/laravelv/$p"
+            git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
+          done
 
       - name: Checkout laravelv/skeleton
         uses: actions/checkout@v4
@@ -273,6 +278,14 @@ jobs:
           repository: laravelv/laravel
           ref: main
           path: framework
+
+      - name: Install framework packages
+        run: |
+          mkdir -p "$HOME/.vmodules/laravelv"
+          for p in session workflows mail filesystem broadcasting validation; do
+            rm -rf "$HOME/.vmodules/laravelv/$p"
+            git clone "https://github.com/laravelv/$p" "$HOME/.vmodules/laravelv/$p"
+          done
 
       - name: Prepare S3Mock bucket (retry until the fake is up)
         run: |
