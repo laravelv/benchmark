@@ -297,14 +297,14 @@ jobs:
 
       - name: Prepare S3Mock bucket (retry until the fake is up)
         run: |
-          curl -fsSL -o /tmp/mc https://dl.min.io/client/mc/release/linux-amd64/mc
-          chmod +x /tmp/mc
-          /tmp/mc alias set local http://127.0.0.1:9090 test test --api S3v4
+          # Adobe S3Mock accepts the S3 CreateBucket call directly; no external
+          # client download (the MinIO mc URL started answering 410).
           for i in $(seq 1 30); do
-            if /tmp/mc mb --ignore-existing local/laravelv-test; then break; fi
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X PUT http://127.0.0.1:9090/laravelv-test || true)
+            if [ "$code" = "200" ] || [ "$code" = "409" ]; then break; fi
             sleep 3
           done
-          /tmp/mc ls local/laravelv-test
+          curl -sf http://127.0.0.1:9090/laravelv-test > /dev/null && echo 'bucket ready'
 
       - name: Framework tests against live services
         env:
