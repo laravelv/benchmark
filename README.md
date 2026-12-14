@@ -16,14 +16,14 @@ Continuous benchmark: **Laravel V** (`laravelv/skeleton`) vs **bare V** (`v-serv
 ## Latest results
 
 <!-- RESULTS -->
-_Last run: 2026-12-13T17:25:07+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `46a5c03` · go.laravel.com `v0.2.0` · Linux 7.0.0-1020-azure x86_64_
+_Last run: 2026-12-14T18:59:50+00:00 · `GET /` · 20000 reqs, concurrency 200 · laravel-v @ `46a5c03` · go.laravel.com `v0.2.0` · Linux 7.0.0-1020-azure x86_64_
 
 | Framework | Requests/sec | Duration | p95 latency | RAM (MB) | Failed |
 | --------- | -----------: | -------: | ----------: | -------: | -----: |
-| Laravel V | 15298.50 | 1.31 s | 31.88 ms | 23.10 | 0 |
-| Bare V | 16123.33 | 1.24 s | 31.63 ms | 22.03 | 0 |
-| Laravel Go | 7605.40 | 2.63 s | 92.84 ms | 39.47 | 0 |
-| Bare Go | 15462.78 | 1.29 s | 34.38 ms | 15.59 | 0 |
+| Laravel V | 17637.42 | 1.13 s | 28.33 ms | 23.68 | 0 |
+| Bare V | 18113.95 | 1.10 s | 27.56 ms | 21.83 | 0 |
+| Laravel Go | 9406.75 | 2.13 s | 69.36 ms | 39.54 | 0 |
+| Bare Go | 18317.12 | 1.09 s | 29.55 ms | 15.38 | 0 |
 <!-- /RESULTS -->
 
 ## Recent history
@@ -31,11 +31,11 @@ _Last run: 2026-12-13T17:25:07+00:00 · `GET /` · 20000 reqs, concurrency 200 �
 <!-- HISTORY -->
 | Date (UTC) | laravel-v | go version | V req/s | Bare V | Laravel Go | Bare Go | Rust req/s |
 | ---------- | --------- | ---------- | ------: | -----: | ---------: | ------: | --------: |
+| 2026-12-14 | `46a5c03` | `v0.2.0` | 17637.42 | 18113.95 | 9406.75 | 18317.12 | - |
 | 2026-12-13 | `46a5c03` | `v0.2.0` | 15298.50 | 16123.33 | 7605.40 | 15462.78 | - |
 | 2026-12-12 | `46a5c03` | `v0.2.0` | 21557.68 | 23872.18 | 11343.18 | 23102.08 | - |
 | 2026-12-11 | `46a5c03` | `v0.2.0` | 17568.41 | 19548.67 | 9612.77 | 18411.23 | - |
 | 2026-12-10 | `46a5c03` | `v0.2.0` | 22255.18 | 22724.78 | 10836.35 | 21611.64 | - |
-| 2026-12-10 | `125ed0a` | `v0.2.0` | 21088.62 | 23568.82 | 10685.86 | 21910.66 | - |
 <!-- /HISTORY -->
 
 Full history: [`results/history.jsonl`](results/history.jsonl).
